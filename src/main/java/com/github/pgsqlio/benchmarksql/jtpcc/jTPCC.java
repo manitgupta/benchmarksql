@@ -207,6 +207,8 @@ public class jTPCC {
       dbType = jTPCCConfig.DB_TSQL;
     else if (iDBType.equals("babelfish"))
       dbType = jTPCCConfig.DB_BABELFISH;
+    else if (iDBType.equals("spanner"))
+      dbType = jTPCCConfig.DB_SPANNER;
     else {
       log.error("Unknown database type '{}'", iDBType);
       return;
