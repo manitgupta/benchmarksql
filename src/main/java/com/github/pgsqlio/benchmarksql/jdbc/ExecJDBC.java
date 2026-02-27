@@ -158,8 +158,26 @@ public class ExecJDBC {
     try {
       stmt.execute(query);
     } catch (SQLException se) {
-      log.error(se.getMessage());
-      log.info(se);
+      if (se.getMessage() != null && se.getMessage().contains("concurrent schema change")) {
+        for (int i = 0; i < 10; i++) {
+          try {
+            log.info("Retrying query due to concurrent schema change... attempt " + (i + 1));
+            Thread.sleep(2000);
+            stmt.execute(query);
+            return;
+          } catch (InterruptedException ie) {
+            break;
+          } catch (SQLException se2) {
+            if (i == 9) {
+              log.error(se2.getMessage());
+              log.info(se2);
+            }
+          }
+        }
+      } else {
+        log.error(se.getMessage());
+        log.info(se);
+      }
     } // end try
 
   } // end execJDBCCommand

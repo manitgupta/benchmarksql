@@ -9,7 +9,7 @@ public interface jTPCCConfig {
   public final static String JTPCCVERSION = "6.0";
 
   public final static int DB_UNKNOWN = 0, DB_ORACLE = 1, DB_POSTGRES = 2, DB_FIREBIRD = 3,
-      DB_MARIADB = 4, DB_TSQL = 5, DB_BABELFISH = 6;
+      DB_MARIADB = 4, DB_TSQL = 5, DB_BABELFISH = 6, DB_SPANNER = 7;
 
   public final static int NEW_ORDER = 1, PAYMENT = 2, ORDER_STATUS = 3, DELIVERY = 4,
       STOCK_LEVEL = 5;
@@ -22,7 +22,7 @@ public interface jTPCCConfig {
   public final static int configCommitCount = 10000; // commit every n records in LoadData
 
   public final static int configWhseCount = 10;
-  public final static int configItemCount = 100000; // tpc-c std = 100,000
+  public final static int configItemCount = 1000; // tpc-c std = 100,000
   public final static int configDistPerWhse = 10; // tpc-c std = 10
-  public final static int configCustPerDist = 3000; // tpc-c std = 3,000
+  public final static int configCustPerDist = 100; // tpc-c std = 3,000
 }

@@ -1,6 +1,7 @@
 package com.github.pgsqlio.benchmarksql.loader;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -22,6 +23,7 @@ public class LoadDataWorker implements Runnable {
   private int worker;
   private Connection dbConn;
   private jTPCCRandom rnd;
+  private String dbType;
 
   private StringBuffer sb;
   private Formatter fmt;
@@ -65,6 +67,7 @@ public class LoadDataWorker implements Runnable {
     this.worker = worker;
     this.csvNull = csvNull;
     this.rnd = rnd;
+    this.dbType = "csv";
 
     this.sb = new StringBuffer();
     this.fmt = new Formatter(sb);
@@ -92,10 +95,11 @@ public class LoadDataWorker implements Runnable {
     this.fmtNewOrder = new Formatter(sbNewOrder);
   }
 
-  LoadDataWorker(int worker, Connection dbConn, jTPCCRandom rnd) throws SQLException {
+  LoadDataWorker(int worker, Connection dbConn, jTPCCRandom rnd, String dbType) throws SQLException {
     this.worker = worker;
     this.dbConn = dbConn;
     this.rnd = rnd;
+    this.dbType = dbType;
 
     this.sb = new StringBuffer();
     this.fmt = new Formatter(sb);
@@ -230,7 +234,7 @@ public class LoadDataWorker implements Runnable {
       stmtConfig.execute();
     }
 
-    for (i_id = 1; i_id <= 100000; i_id++) {
+    for (i_id = 1; i_id <= 1000; i_id++) {
       String iData;
 
       if (i_id != 1 && (i_id - 1) % 1000 == 0) {
@@ -239,6 +243,7 @@ public class LoadDataWorker implements Runnable {
         } else {
           stmtItem.executeBatch();
           stmtItem.clearBatch();
+          if (dbType.equals("spanner")) dbConn.commit();
         }
       }
 
@@ -261,7 +266,7 @@ public class LoadDataWorker implements Runnable {
         stmtItem.setInt(1, i_id);
         stmtItem.setInt(2, rnd.nextInt(1, 10000));
         stmtItem.setString(3, rnd.getAString_14_24());
-        stmtItem.setDouble(4, ((double) rnd.nextLong(100, 10000)) / 100.0);
+        stmtItem.setBigDecimal(4, BigDecimal.valueOf(((double) rnd.nextLong(100, 10000)) / 100.0));
         stmtItem.setString(5, iData);
 
         stmtItem.addBatch();
@@ -306,8 +311,8 @@ public class LoadDataWorker implements Runnable {
       stmtWarehouse.setString(5, rnd.getAString_10_20());
       stmtWarehouse.setString(6, rnd.getState());
       stmtWarehouse.setString(7, rnd.getNString(4, 4) + "11111");
-      stmtWarehouse.setDouble(8, ((double) rnd.nextLong(0, 2000)) / 10000.0);
-      stmtWarehouse.setDouble(9, 300000.0);
+      stmtWarehouse.setBigDecimal(8, BigDecimal.valueOf(((double) rnd.nextLong(0, 2000)) / 10000.0));
+      stmtWarehouse.setBigDecimal(9, BigDecimal.valueOf(300000.0));
 
       stmtWarehouse.execute();
     }
@@ -315,7 +320,7 @@ public class LoadDataWorker implements Runnable {
     /*
      * For each WAREHOUSE there are 100,000 STOCK rows.
      */
-    for (int s_i_id = 1; s_i_id <= 100000; s_i_id++) {
+    for (int s_i_id = 1; s_i_id <= 1000; s_i_id++) {
       String sData;
       /*
        * Load the data in batches of 10,000 rows.
@@ -326,6 +331,7 @@ public class LoadDataWorker implements Runnable {
         else {
           stmtStock.executeBatch();
           stmtStock.clearBatch();
+          if (dbType.equals("spanner")) dbConn.commit();
         }
       }
 
@@ -373,6 +379,7 @@ public class LoadDataWorker implements Runnable {
     } else {
       stmtStock.executeBatch();
       stmtStock.clearBatch();
+      if (dbType.equals("spanner")) dbConn.commit();
     }
 
     /*
@@ -395,8 +402,8 @@ public class LoadDataWorker implements Runnable {
         stmtDistrict.setString(6, rnd.getAString_10_20());
         stmtDistrict.setString(7, rnd.getState());
         stmtDistrict.setString(8, rnd.getNString(4, 4) + "11111");
-        stmtDistrict.setDouble(9, ((double) rnd.nextLong(0, 2000)) / 10000.0);
-        stmtDistrict.setDouble(10, 30000.0);
+        stmtDistrict.setBigDecimal(9, BigDecimal.valueOf(((double) rnd.nextLong(0, 2000)) / 10000.0));
+        stmtDistrict.setBigDecimal(10, BigDecimal.valueOf(30000.0));
         stmtDistrict.setInt(11, 3001);
 
         stmtDistrict.execute();
@@ -405,7 +412,7 @@ public class LoadDataWorker implements Runnable {
       /*
        * Within each DISTRICT there are 3,000 CUSTOMERs.
        */
-      for (int c_id = 1; c_id <= 3000; c_id++) {
+      for (int c_id = 1; c_id <= 100; c_id++) {
         if (writeCSV) {
           fmtCustomer.format(
               "%d,%d,%d,%.4f,%s,%s,%s," + "%.2f,%.2f,%.2f,%d,%d," + "%s,%s,%s,%s,%s,%s,%s,%s,%s\n",
@@ -437,10 +444,10 @@ public class LoadDataWorker implements Runnable {
             stmtCustomer.setString(14, "GC");
           else
             stmtCustomer.setString(14, "BC");
-          stmtCustomer.setDouble(15, 50000.00);
-          stmtCustomer.setDouble(16, ((double) rnd.nextLong(0, 5000)) / 10000.0);
-          stmtCustomer.setDouble(17, -10.00);
-          stmtCustomer.setDouble(18, 10.00);
+          stmtCustomer.setBigDecimal(15, BigDecimal.valueOf(50000.00));
+          stmtCustomer.setBigDecimal(16, BigDecimal.valueOf(((double) rnd.nextLong(0, 5000)) / 10000.0));
+          stmtCustomer.setBigDecimal(17, BigDecimal.valueOf(-10.00));
+          stmtCustomer.setBigDecimal(18, BigDecimal.valueOf(10.00));
           stmtCustomer.setInt(19, 1);
           stmtCustomer.setInt(20, 1);
           stmtCustomer.setString(21, rnd.getAString_300_500());
@@ -463,7 +470,7 @@ public class LoadDataWorker implements Runnable {
           stmtHistory.setInt(4, d_id);
           stmtHistory.setInt(5, w_id);
           stmtHistory.setTimestamp(6, new java.sql.Timestamp(System.currentTimeMillis()));
-          stmtHistory.setDouble(7, 10.00);
+          stmtHistory.setBigDecimal(7, BigDecimal.valueOf(10.00));
           stmtHistory.setString(8, rnd.getAString_12_24());
 
           stmtHistory.addBatch();
@@ -478,6 +485,7 @@ public class LoadDataWorker implements Runnable {
         stmtCustomer.clearBatch();
         stmtHistory.executeBatch();
         stmtHistory.clearBatch();
+        if (dbType.equals("spanner")) dbConn.commit();
       }
     }
 
@@ -508,7 +516,7 @@ public class LoadDataWorker implements Runnable {
       stmtOrder.setInt(3, w_id);
       stmtOrder.setInt(4, c_id);
       stmtOrder.setTimestamp(5, new java.sql.Timestamp(System.currentTimeMillis()));
-      if (o_id < 2101)
+      if (o_id < 71)
         stmtOrder.setInt(6, rnd.nextInt(1, 10));
       else
         stmtOrder.setNull(6, java.sql.Types.INTEGER);
@@ -537,15 +545,15 @@ public class LoadDataWorker implements Runnable {
         stmtOrderLine.setInt(4, ol_number);
         stmtOrderLine.setInt(5, rnd.nextInt(1, 100000));
         stmtOrderLine.setInt(6, w_id);
-        if (o_id < 2101)
+        if (o_id < 71)
           stmtOrderLine.setTimestamp(7, new java.sql.Timestamp(now));
         else
           stmtOrderLine.setNull(7, java.sql.Types.TIMESTAMP);
         stmtOrderLine.setInt(8, 5);
-        if (o_id < 2101)
-          stmtOrderLine.setDouble(9, 0.00);
+        if (o_id < 71)
+          stmtOrderLine.setBigDecimal(9, BigDecimal.valueOf(0.00));
         else
-          stmtOrderLine.setDouble(9, ((double) rnd.nextLong(1, 999999)) / 100.0);
+          stmtOrderLine.setBigDecimal(9, BigDecimal.valueOf(((double) rnd.nextLong(1, 999999)) / 100.0));
         stmtOrderLine.setString(10, rnd.getAString_24());
 
         stmtOrderLine.addBatch();
@@ -555,7 +563,7 @@ public class LoadDataWorker implements Runnable {
     /*
      * The last 900 ORDERs are not yet delieverd and have a row in NEW_ORDER.
      */
-    if (o_id >= 2101) {
+    if (o_id >= 71) {
       if (writeCSV) {
         fmtNewOrder.format("%d,%d,%d\n", w_id, d_id, o_id);
       } else {

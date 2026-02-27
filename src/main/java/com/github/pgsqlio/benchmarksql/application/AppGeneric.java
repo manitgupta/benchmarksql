@@ -1,5 +1,7 @@
 package com.github.pgsqlio.benchmarksql.application;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -589,7 +591,7 @@ public class AppGeneric extends jTPCCApplication {
         insertOrderLineBatch.setInt(5, newOrder.ol_i_id[seq]);
         insertOrderLineBatch.setInt(6, newOrder.ol_supply_w_id[seq]);
         insertOrderLineBatch.setInt(7, newOrder.ol_quantity[seq]);
-        insertOrderLineBatch.setDouble(8, newOrder.ol_amount[seq]);
+        insertOrderLineBatch.setBigDecimal(8, BigDecimal.valueOf(newOrder.ol_amount[seq]).setScale(2, RoundingMode.HALF_UP));
         switch (newOrder.d_id) {
           case 1:
             insertOrderLineBatch.setString(9, rs.getString("s_dist_01"));
@@ -679,7 +681,7 @@ public class AppGeneric extends jTPCCApplication {
       // Update the DISTRICT.
       last_stmt = "stmtPaymentUpdateDistrict";
       stmt = stmtPaymentUpdateDistrict;
-      stmt.setDouble(1, payment.h_amount);
+      stmt.setBigDecimal(1, BigDecimal.valueOf(payment.h_amount).setScale(2, RoundingMode.HALF_UP));
       stmt.setInt(2, payment.w_id);
       stmt.setInt(3, payment.d_id);
       stmt.executeUpdate();
@@ -706,7 +708,7 @@ public class AppGeneric extends jTPCCApplication {
       // Update the WAREHOUSE.
       last_stmt = "stmtPaymentUpdateWarehouse";
       stmt = stmtPaymentUpdateWarehouse;
-      stmt.setDouble(1, payment.h_amount);
+      stmt.setBigDecimal(1, BigDecimal.valueOf(payment.h_amount).setScale(2, RoundingMode.HALF_UP));
       stmt.setInt(2, payment.w_id);
       stmt.executeUpdate();
 
@@ -791,8 +793,8 @@ public class AppGeneric extends jTPCCApplication {
         // Customer with good credit, don't update C_DATA.
         last_stmt = "stmtPaymentUpdateCustomer";
         stmt = stmtPaymentUpdateCustomer;
-        stmt.setDouble(1, payment.h_amount);
-        stmt.setDouble(2, payment.h_amount);
+        stmt.setBigDecimal(1, BigDecimal.valueOf(payment.h_amount).setScale(2, RoundingMode.HALF_UP));
+        stmt.setBigDecimal(2, BigDecimal.valueOf(payment.h_amount).setScale(2, RoundingMode.HALF_UP));
         stmt.setInt(3, payment.c_w_id);
         stmt.setInt(4, payment.c_d_id);
         stmt.setInt(5, payment.c_id);
@@ -814,8 +816,8 @@ public class AppGeneric extends jTPCCApplication {
 
         last_stmt = "stmtPaymentUpdateCustomerWithData";
         stmt = stmtPaymentUpdateCustomerWithData;
-        stmt.setDouble(1, payment.h_amount);
-        stmt.setDouble(2, payment.h_amount);
+        stmt.setBigDecimal(1, BigDecimal.valueOf(payment.h_amount).setScale(2, RoundingMode.HALF_UP));
+        stmt.setBigDecimal(2, BigDecimal.valueOf(payment.h_amount).setScale(2, RoundingMode.HALF_UP));
 
         StringBuffer sbData = new StringBuffer();
         Formatter fmtData = new Formatter(sbData);
@@ -843,7 +845,7 @@ public class AppGeneric extends jTPCCApplication {
       stmt.setInt(4, payment.d_id);
       stmt.setInt(5, payment.w_id);
       stmt.setTimestamp(6, new java.sql.Timestamp(h_date));
-      stmt.setDouble(7, payment.h_amount);
+      stmt.setBigDecimal(7, BigDecimal.valueOf(payment.h_amount).setScale(2, RoundingMode.HALF_UP));
       stmt.setString(8, payment.w_name + "    " + payment.d_name);
       stmt.executeUpdate();
 
@@ -1157,7 +1159,7 @@ public class AppGeneric extends jTPCCApplication {
         // Update the CUSTOMER.
         last_stmt = "stmtDeliveryBGUpdateCustomer";
         stmt1 = stmtDeliveryBGUpdateCustomer;
-        stmt1.setDouble(1, sum_ol_amount);
+        stmt1.setBigDecimal(1, BigDecimal.valueOf(sum_ol_amount).setScale(2, RoundingMode.HALF_UP));
         stmt1.setInt(2, deliveryBG.w_id);
         stmt1.setInt(3, d_id);
         stmt1.setInt(4, c_id);

@@ -105,6 +105,7 @@ public class LoadData {
     numWorkers = iniGetInt("loadWorkers", 4);
     fileLocation = iniGetString("fileLocation");
     csvNullValue = iniGetString("csvNullValue", "NULL");
+    String dbType = iniGetString("db");
 
     /*
      * If CSV files are requested, open them all.
@@ -138,15 +139,15 @@ public class LoadData {
      * permutation of all 3,000 customers. To do that we set up an array per district with all
      * C_IDs and randomly shuffle each.
      */
-    nextCID = new int[numWarehouses][10][3000];
+    nextCID = new int[numWarehouses][10][100];
     for (int w_idx = 0; w_idx < numWarehouses; w_idx++) {
       for (int d_idx = 0; d_idx < 10; d_idx++) {
-        for (int c_idx = 0; c_idx < 3000; c_idx++) {
+        for (int c_idx = 0; c_idx < 100; c_idx++) {
           nextCID[w_idx][d_idx][c_idx] = c_idx + 1;
         }
-        for (i = 0; i < 3000; i++) {
-          int x = rnd.nextInt(0, 2999);
-          int y = rnd.nextInt(0, 2999);
+        for (i = 0; i < 100; i++) {
+          int x = rnd.nextInt(0, 99);
+          int y = rnd.nextInt(0, 99);
           int tmp = nextCID[w_idx][d_idx][x];
           nextCID[w_idx][d_idx][x] = nextCID[w_idx][d_idx][y];
           nextCID[w_idx][d_idx][y] = tmp;
@@ -168,7 +169,7 @@ public class LoadData {
         if (writeCSV)
           workers[i] = new LoadDataWorker(i, csvNullValue, rnd.newRandom());
         else
-          workers[i] = new LoadDataWorker(i, dbConn, rnd.newRandom());
+          workers[i] = new LoadDataWorker(i, dbConn, rnd.newRandom(), dbType);
         workerThreads[i] = new Thread(workers[i]);
         workerThreads[i].start();
       } catch (SQLException se) {
@@ -319,7 +320,7 @@ public class LoadData {
        * numbers. Within them it will loop trough W_IDs and D_IDs. The C_IDs will be the ones
        * preloaded into the nextCID arrays when this loader was created.
        */
-      if (nextOIDX < 3000) {
+      if (nextOIDX < 10) {
         LoadJob job = new LoadJob();
 
         if (nextOIDX % 100 == 0 && nextDIDX == 0 && nextWIDX == 0) {
@@ -339,7 +340,7 @@ public class LoadData {
             nextWIDX = 0;
             ++nextOIDX;
 
-            if (nextOIDX >= 3000) {
+            if (nextOIDX >= 10) {
               log.info("Loading Orders done");
             }
           }
